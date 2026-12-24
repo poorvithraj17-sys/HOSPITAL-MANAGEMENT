@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "Hospital Appointment & Patient Administration System",
+    "description": "End-to-end Postman collection covering CRUD operations, successful workflows, and rejected business-rule cases for Spring Boot + MySQL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "departmentId", "value": "1" },
+    { "key": "doctorId", "value": "1" },
+    { "key": "patientId", "value": "1" },
+    { "key": "slotId", "value": "2" },
+    { "key": "rescheduleSlotId", "value": "3" },
+    { "key": "appointmentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Dashboard",
+      "item": [
+        {
+          "name": "Get Today's Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Departments CRUD",
+      "item": [
+        {
+          "name": "List Departments",
+          "request": { "method": "GET", "url": "{{baseUrl}}/departments" }
+        },
+        {
+          "name": "Get Department by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/departments/{{departmentId}}" }
+        },
+        {
+          "name": "Create Department (Success 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Dermatology Outpatient\",\n  \"departmentCode\": \"DERM-01\",\n  \"location\": \"Block C, 2nd Floor\",\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Department (Success 200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/departments/{{departmentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"General Medicine\",\n  \"departmentCode\": \"GEN-MED\",\n  \"location\": \"Block A, Ground Floor - Wing 1\",\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Department With Doctors (Rejected 409)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/departments/1" }
+        }
+      ]
+    },
+    {
+      "name": "3. Doctors CRUD",
+      "item": [
+        {
+          "name": "List Doctors",
+          "request": { "method": "GET", "url": "{{baseUrl}}/doctors" }
+        },
+        {
+          "name": "Create Doctor (Success 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/doctors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorCode\": \"DOC-201\",\n  \"fullName\": \"Dr. Kavita Krishnan\",\n  \"qualification\": \"MBBS, MD\",\n  \"phone\": \"+91-9845099887\",\n  \"email\": \"kavita.krishnan@clinicadmin.local\",\n  \"departmentId\": 1,\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Doctor (Success 200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/doctors/{{doctorId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorCode\": \"DOC-101\",\n  \"fullName\": \"Dr. Ananya Rao\",\n  \"qualification\": \"MBBS, MD (General Medicine)\",\n  \"phone\": \"+91-9845011223\",\n  \"email\": \"ananya.rao@clinicadmin.local\",\n  \"departmentId\": 1,\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Doctor With History -> Deactivates (200)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/doctors/1" }
+        }
+      ]
+    },
+    {
+      "name": "4. Patients CRUD",
+      "item": [
+        {
+          "name": "Search Patients",
+          "request": { "method": "GET", "url": "{{baseUrl}}/patients?search=Aarav" }
+        },
+        {
+          "name": "Create Patient (Success 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/patients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientCode\": \"PAT-2001\",\n  \"fullName\": \"Neha Kulkarni\",\n  \"dateOfBirth\": \"1995-07-18\",\n  \"gender\": \"Female\",\n  \"phone\": \"+91-9900554433\",\n  \"email\": \"neha.k@example.com\",\n  \"address\": \"24 Church Street, Bengaluru\",\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Invalid Patient (Rejected 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/patients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientCode\": \"\",\n  \"fullName\": \"A\",\n  \"dateOfBirth\": \"2099-01-01\",\n  \"gender\": \"Unknown\",\n  \"phone\": \"12\",\n  \"email\": \"invalid-email\",\n  \"address\": \"NA\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Patient With History -> Deactivates (200)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/patients/1" }
+        }
+      ]
+    },
+    {
+      "name": "5. Availability Slots CRUD",
+      "item": [
+        {
+          "name": "List Available Slots",
+          "request": { "method": "GET", "url": "{{baseUrl}}/availability-slots?slotStatus=AVAILABLE" }
+        },
+        {
+          "name": "Create Availability Slot (Success 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/availability-slots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": 1,\n  \"slotDate\": \"2026-12-20\",\n  \"startTime\": \"15:00:00\",\n  \"endTime\": \"15:30:00\",\n  \"slotStatus\": \"AVAILABLE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Overlapping Slot (Rejected 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/availability-slots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": 1,\n  \"slotDate\": \"2026-12-20\",\n  \"startTime\": \"15:15:00\",\n  \"endTime\": \"15:45:00\",\n  \"slotStatus\": \"AVAILABLE\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Appointments Workflow (Book, Double-Book Reject, Reschedule, Cancel)",
+      "item": [
+        {
+          "name": "List Appointments",
+          "request": { "method": "GET", "url": "{{baseUrl}}/appointments" }
+        },
+        {
+          "name": "Book Appointment (Success 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 4,\n  \"doctorId\": 1,\n  \"slotId\": {{slotId}},\n  \"reasonForVisit\": \"Routine outpatient check-in\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Double-Book Same Slot (Rejected 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 2,\n  \"doctorId\": 1,\n  \"slotId\": {{slotId}},\n  \"reasonForVisit\": \"Duplicate booking attempt\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Reschedule Appointment (Success 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/reschedule",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": {{rescheduleSlotId}},\n  \"doctorId\": 1,\n  \"reasonForVisit\": \"Moved to later slot by reception\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Appointment (Success 200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel"
+          }
+        }
+      ]
+    }
+  ]
+}
